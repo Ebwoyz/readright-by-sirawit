@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReadRight</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #16213e;
+  --page: #f5f3ee;
+  --cream: #eceae3;
+  --border: #ddd9cf;
+  --accent: #3d5af1;
+  --accent-light: #eaedff;
+  --green: #2a9d5c;
+  --green-light: #e6f5ee;
+  --red: #e03545;
+  --red-light: #fde8ea;
+  --gold: #e8962a;
+  --gold-light: #fff4e0;
+  --muted: #6b6b80;
+  --card: #ffffff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',sans-serif; background:var(--page); color:var(--ink); min-height:100vh; }
+
+/* HEADER */
+header { background:var(--ink); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; }
+.logo { font-family:'Lora',serif; font-size:1.4rem; font-weight:600; color:#fff; }
+.logo span { color:var(--gold); }
+.badge { background:var(--accent); color:#fff; font-size:0.7rem; font-weight:700; padding:4px 12px; border-radius:20px; letter-spacing:.06em; }
+
+/* TABS */
+.tabs { display:flex; border-bottom:1.5px solid var(--border); background:var(--card); }
+.tab { flex:1; padding:13px 8px; border:none; border-bottom:3px solid transparent; background:none;
+  font-family:'Inter',sans-serif; font-size:0.82rem; font-weight:500; color:var(--muted); cursor:pointer; transition:all .15s; }
+.tab.active { border-bottom-color:var(--accent); color:var(--accent); font-weight:700; }
+
+/* CONTAINER */
+.container { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* CARDS */
+.card { background:var(--card); border-radius:14px; border:1.5px solid var(--border); padding:24px 22px; }
+
+/* READING */
+.article-tag { font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+.article-title { font-family:'Lora',serif; font-size:1.5rem; line-height:1.3; margin-bottom:8px; }
+.article-info { font-size:.78rem; color:var(--muted); margin-bottom:20px; }
+.reading-text { line-height:2.05; font-size:.98rem; white-space:pre-wrap; }
+.vw { color:var(--accent); border-bottom:2px dotted var(--accent); cursor:pointer; font-weight:600; padding:0 2px; border-radius:3px; transition:background .1s; }
+.vw:hover { background:var(--accent-light); }
+
+/* VOCAB POPUP */
+.popup { display:none; position:fixed; background:var(--ink); color:#fff; padding:13px 16px; border-radius:12px;
+  max-width:260px; z-index:999; box-shadow:0 8px 32px rgba(0,0,0,.28); font-size:.83rem; pointer-events:none; }
+.popup.show { display:block; }
+.popup-word { font-family:'Lora',serif; font-size:1rem; font-weight:700; margin-bottom:2px; }
+.popup-phonetic { color:var(--gold); font-size:.74rem; margin-bottom:6px; }
+.popup-def { color:#d0cfe8; line-height:1.5; }
+.popup-th { color:#a8e6c3; font-size:.78rem; margin-top:5px; }
+
+/* VOCAB CHIPS */
+.chips-title { font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px; padding-top:18px; border-top:1px solid var(--border); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { background:var(--accent-light); color:var(--accent); border:1px solid #c5ceff; padding:5px 13px;
+  border-radius:20px; font-size:.78rem; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; transition:all .15s; }
+.chip:hover { background:var(--accent); color:#fff; }
+
+/* SPEECH */
+.sentence-box { font-family:'Lora',serif; font-size:1.25rem; line-height:1.65; background:var(--cream); border-radius:10px; padding:18px 20px; margin-bottom:6px; }
+.sentence-th { font-size:.82rem; color:var(--muted); margin-bottom:20px; }
+.sentence-counter { font-size:.75rem; color:var(--muted); text-align:center; margin-bottom:14px; }
+
+.mic-wrap { text-align:center; margin-bottom:6px; }
+.mic-btn { width:76px; height:76px; border-radius:50%; border:none; background:var(--accent); color:#fff;
+  font-size:1.8rem; cursor:pointer; box-shadow:0 4px 18px rgba(61,90,241,.35); transition:all .2s;
+  display:inline-flex; align-items:center; justify-content:center; }
+.mic-btn.listening { background:var(--red); box-shadow:0 0 0 14px rgba(224,53,69,.15),0 4px 18px rgba(224,53,69,.4); animation:pulse 1.2s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 14px rgba(224,53,69,.15),0 4px 20px rgba(224,53,69,.4)}50%{box-shadow:0 0 0 22px rgba(224,53,69,.05),0 4px 20px rgba(224,53,69,.4)} }
+.mic-label { font-size:.8rem; color:var(--muted); text-align:center; margin-bottom:20px; min-height:20px; }
+.mic-label.active { color:var(--red); font-weight:600; }
+
+.result-area { background:var(--cream); border-radius:10px; padding:16px 18px; min-height:60px; }
+.result-label { font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.result-words { font-size:.95rem; line-height:2; }
+.w-ok { color:var(--green); font-weight:600; margin-right:4px; }
+.w-bad { color:var(--red); text-decoration:underline; text-decoration-color:var(--red); margin-right:4px; }
+.w-placeholder { color:var(--muted); font-style:italic; font-size:.88rem; }
+.score-bar { background:var(--border); border-radius:8px; height:8px; overflow:hidden; margin-top:12px; }
+.score-fill { height:100%; border-radius:8px; transition:width .6s ease; }
+.score-label { font-size:.8rem; font-weight:600; margin-top:6px; }
+
+.err-box { background:var(--red-light); color:var(--red); border-radius:8px; padding:10px 14px; font-size:.82rem; margin-bottom:14px; line-height:1.5; }
+.info-box { background:var(--accent-light); border:1px solid #c5ceff; border-radius:8px; padding:10px 14px; font-size:.8rem; color:var(--accent); margin-bottom:14px; }
+
+/* QUIZ */
+.qprogress-row { display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin-bottom:8px; }
+.qprogress-bar { background:var(--border); border-radius:8px; height:6px; overflow:hidden; margin-bottom:20px; }
+.qprogress-fill { height:100%; background:var(--accent); border-radius:8px; transition:width .4s; }
+.q-type { font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.q-text { font-family:'Lora',serif; font-size:1.1rem; line-height:1.55; margin-bottom:20px; }
+.options { display:flex; flex-direction:column; gap:10px; }
+.opt { padding:12px 15px; border:1.5px solid var(--border); background:var(--card); border-radius:10px;
+  font-family:'Inter',sans-serif; font-size:.88rem; text-align:left; cursor:pointer; color:var(--ink); transition:all .15s; }
+.opt:hover:not(:disabled) { background:var(--accent-light); border-color:var(--accent); }
+.opt.correct { background:var(--green-light)!important; border-color:var(--green)!important; color:var(--green)!important; }
+.opt.wrong   { background:var(--red-light)!important;   border-color:var(--red)!important;   color:var(--red)!important; }
+.q-feedback { border-radius:10px; padding:13px 16px; font-size:.85rem; line-height:1.6; margin-top:12px; display:none; }
+.q-feedback.show { display:block; }
+.q-feedback.ok  { background:var(--green-light); color:#1a6b40; }
+.q-feedback.bad { background:var(--red-light);   color:#9b1c27; }
+.quiz-nav { display:flex; justify-content:space-between; align-items:center; margin-top:14px; }
+
+/* RESULT */
+.result-screen { background:var(--card); border-radius:14px; border:1.5px solid var(--border); padding:36px 24px; text-align:center; }
+.score-circle { width:110px; height:110px; border-radius:50%; margin:0 auto 20px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; }
+.circle-num { font-family:'Lora',serif; font-size:2rem; font-weight:700; line-height:1; }
+.circle-lbl { font-size:.68rem; letter-spacing:.08em; opacity:.85; }
+.result-title { font-family:'Lora',serif; font-size:1.5rem; margin-bottom:8px; }
+.result-sub { color:var(--muted); font-size:.88rem; margin-bottom:24px; }
+.detail-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:24px; }
+.detail-box { background:var(--cream); border-radius:10px; padding:12px 20px; min-width:80px; text-align:center; }
+.detail-num { font-family:'Lora',serif; font-size:1.5rem; font-weight:700; }
+.detail-lbl { font-size:.72rem; color:var(--muted); }
+
+/* BUTTONS */
+.btn { padding:9px 20px; border-radius:9px; font-family:'Inter',sans-serif; font-size:.84rem; font-weight:600; cursor:pointer; transition:all .15s; border:1.5px solid; }
+.btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+.btn-primary:hover { background:#3451d1; }
+.btn-primary:disabled { opacity:.5; cursor:default; }
+.btn-outline { background:var(--card); color:var(--ink); border-color:var(--border); }
+.btn-outline:hover:not(:disabled) { background:var(--cream); }
+.btn-outline:disabled { opacity:.4; cursor:default; }
+.row-right { text-align:right; margin-top:16px; }
+.nav-row { display:flex; gap:8px; justify-content:center; margin-top:18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Read<span>Right</span></div>
+  <div class="badge">B1–B2 INTERMEDIATE</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('read',this)">📖 อ่านบทความ</button>
+  <button class="tab" onclick="showTab('speak',this)">🎤 ฝึกพูด</button>
+  <button class="tab" onclick="showTab('quiz',this)">❓ แบบทดสอบ</button>
+</div>
+
+<div class="container">
+
+  <!-- ══ READ ══════════════════════════════════════════════════════ -->
+  <div class="panel active" id="panel-read">
+    <div class="article-tag">🌿 Environment · 480 words</div>
+    <h1 class="article-title">Why Forests Are the Lungs of Our Planet</h1>
+    <div class="article-info">📖 ~8 min · 💡 9 key words · คลิกคำสีน้ำเงินเพื่อดูคำศัพท์</div>
+
+    <div class="card">
+      <div class="reading-text" id="reading-text"></div>
+      <div class="chips-title">Key Vocabulary</div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="row-right"><button class="btn btn-primary" onclick="showTab('speak',document.querySelectorAll('.tab')[1])">ไปฝึกพูด →</button></div>
+  </div>
+
+  <!-- ══ SPEAK ══════════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-speak">
+    <div class="card">
+      <div class="sentence-counter" id="sent-counter">ประโยคที่ 1 / 5</div>
+      <div class="sentence-box" id="sent-text"></div>
+      <div class="sentence-th"  id="sent-th"></div>
+
+      <div id="err-box"  class="err-box"  style="display:none"></div>
+      <div id="info-box" class="info-box" style="display:none"></div>
+
+      <div class="mic-wrap">
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+      </div>
+      <div class="mic-label" id="mic-label">กดเพื่อเริ่มพูด</div>
+
+      <div class="result-area">
+        <div class="result-label">ผลการอ่าน</div>
+        <div class="result-words" id="result-words"><span class="w-placeholder">กดปุ่มไมค์แล้วอ่านประโยคด้านบน</span></div>
+        <div class="score-bar" id="score-bar" style="display:none">
+          <div class="score-fill" id="score-fill"></div>
+        </div>
+        <div class="score-label" id="score-label"></div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-outline" id="btn-prev" onclick="changeSent(-1)" disabled>← ก่อนหน้า</button>
+        <button class="btn btn-outline" onclick="resetSpeak()">🔄 ลองใหม่</button>
+        <button class="btn btn-outline" id="btn-next-s" onclick="changeSent(1)">ถัดไป →</button>
+      </div>
+    </div>
+    <div class="row-right"><button class="btn btn-primary" onclick="showTab('quiz',document.querySelectorAll('.tab')[2])">ทำแบบทดสอบ →</button></div>
+  </div>
+
+  <!-- ══ QUIZ ═══════════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-quiz">
+    <div id="quiz-area">
+      <div class="qprogress-row">
+        <span id="q-counter">ข้อที่ 1 / 5</span>
+        <span id="q-score-txt">คะแนน: 0</span>
+      </div>
+      <div class="qprogress-bar"><div class="qprogress-fill" id="q-fill" style="width:0%"></div></div>
+
+      <div class="card">
+        <div class="q-type"  id="q-type"></div>
+        <div class="q-text"  id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div class="q-feedback" id="q-feedback"></div>
+      </div>
+
+      <div class="quiz-nav">
+        <span style="font-size:.8rem;color:var(--muted)" id="q-hint">เลือกคำตอบที่ถูกต้อง</span>
+        <button class="btn btn-primary" id="q-next-btn" onclick="nextQ()" style="display:none">ข้อต่อไป →</button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="result-screen" style="display:none">
+      <div class="score-circle" id="res-circle">
+        <div class="circle-num" id="res-num"></div>
+        <div class="circle-lbl">คะแนน</div>
+      </div>
+      <h2 class="result-title" id="res-title"></h2>
+      <p  class="result-sub"   id="res-sub"></p>
+      <div class="detail-row">
+        <div class="detail-box"><div class="detail-num" id="res-ok"  style="color:var(--green)"></div><div class="detail-lbl">ถูก</div></div>
+        <div class="detail-box"><div class="detail-num" id="res-bad" style="color:var(--red)"></div><div class="detail-lbl">ผิด</div></div>
+        <div class="detail-box"><div class="detail-num" id="res-pct"></div><div class="detail-lbl">%</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="restartQuiz()" style="margin-right:8px">🔄 ทำใหม่</button>
+      <button class="btn btn-outline" onclick="showTab('read',document.querySelectorAll('.tab')[0])">📖 กลับอ่านบทความ</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- VOCAB POPUP -->
+<div class="popup" id="popup">
+  <div class="popup-word"     id="p-word"></div>
+  <div class="popup-phonetic" id="p-ph"></div>
+  <div class="popup-def"      id="p-def"></div>
+  <div class="popup-th"       id="p-th"></div>
+</div>
+
+<script>
+// ═══════════════════════════ DATA ══════════════════════════════
+const VOCAB = [
+  { word:"lungs",         ph:"/lʌŋz/",                   def:"Organs for breathing; here: metaphor for something that keeps the planet alive", th:"ปอด (เปรียบป่าเป็นปอดของโลก)" },
+  { word:"absorb",        ph:"/əbˈzɔːrb/",               def:"To take in or soak up a substance",                             th:"ดูดซับ" },
+  { word:"regulating",    ph:"/ˈreɡjʊleɪtɪŋ/",           def:"Controlling or maintaining something at a certain level",        th:"ควบคุม, รักษาระดับ" },
+  { word:"water cycle",   ph:"/ˈwɔːtər ˈsaɪkəl/",        def:"Continuous movement of water through the environment",           th:"วัฏจักรน้ำ" },
+  { word:"transpiration", ph:"/ˌtræns.pɪˈreɪ.ʃən/",      def:"The process by which plants release water vapour through leaves",th:"การคายน้ำของพืช" },
+  { word:"drought",       ph:"/draʊt/",                   def:"A long period of abnormally low rainfall",                       th:"ภัยแล้ง" },
+  { word:"deforestation", ph:"/diːˌfɒr.ɪˈsteɪ.ʃən/",     def:"Clearing forests, often for farming or urban development",       th:"การทำลายป่า" },
+  { word:"biodiversity",  ph:"/ˌbaɪ.oʊ.daɪˈvɜːr.sɪ.ti/", def:"The variety of plant and animal life in a habitat",             th:"ความหลากหลายทางชีวภาพ" },
+  { word:"awareness",     ph:"/əˈwɛə.nəs/",               def:"Knowledge or understanding of a situation",                     th:"ความตระหนักรู้" },
+];
+
+const ARTICLE_PARTS = [
+  {t:'Forests cover about 31% of the Earth\'s total land area, yet their importance goes far beyond simply being a home for wildlife. Scientists often describe forests as the "'},
+  {t:'lungs',v:'lungs'},
+  {t:'" of our planet because they '},
+  {t:'absorb',v:'absorb'},
+  {t:' enormous amounts of carbon dioxide and release oxygen into the atmosphere.\n\nOne of the most critical roles that forests play is '},
+  {t:'regulating',v:'regulating'},
+  {t:' the global climate. Trees store carbon in their trunks, branches, and roots, preventing it from entering the atmosphere as CO\u2082 \u2014 the main driver of climate change. According to the United Nations, forests currently store about 662 billion tonnes of carbon.\n\nBeyond carbon storage, forests also play a vital role in the '},
+  {t:'water cycle',v:'water cycle'},
+  {t:'. Trees release water vapour through a process called '},
+  {t:'transpiration',v:'transpiration'},
+  {t:', which helps form clouds and bring rainfall. Without forests, many areas would experience severe '},
+  {t:'drought',v:'drought'},
+  {t:' and reduced agricultural productivity.\n\nDespite their enormous value, forests are disappearing at an alarming rate. '},
+  {t:'Deforestation',v:'deforestation'},
+  {t:' \u2014 driven by agriculture, logging, and urban expansion \u2014 is destroying an estimated 10 million hectares every year. This not only releases stored carbon but also threatens the '},
+  {t:'biodiversity',v:'biodiversity'},
+  {t:' that depends on these ecosystems.\n\nProtecting our forests is not just an environmental issue \u2014 it is a matter of survival. Yet experts agree that without stronger global action and public '},
+  {t:'awareness',v:'awareness'},
+  {t:', the world risks losing one of its most powerful natural defences against climate change.'},
+];
+
+const SENTENCES = [
+  { text:"Forests absorb enormous amounts of carbon dioxide.", th:"ป่าไม้ดูดซับคาร์บอนไดออกไซด์ในปริมาณมหาศาล" },
+  { text:"Deforestation threatens the biodiversity of our planet.", th:"การตัดไม้ทำลายป่าคุกคามความหลากหลายทางชีวภาพของโลกเรา" },
+  { text:"Trees release water vapour through transpiration.", th:"ต้นไม้ปล่อยไอน้ำผ่านกระบวนการคายน้ำ" },
+  { text:"Without forests, many regions would experience severe drought.", th:"หากไม่มีป่าไม้ หลายภูมิภาคจะประสบภัยแล้งรุนแรง" },
+  { text:"Public awareness is essential for protecting our forests.", th:"ความตระหนักรู้ของสาธารณชนเป็นสิ่งจำเป็นในการปกป้องป่าของเรา" },
+];
+
+const QUIZ = [
+  { type:"Comprehension", q:'Why are forests called the "lungs" of the planet?',
+    opts:["They provide shelter for animals","They absorb CO\u2082 and release oxygen","They contain large amounts of water","They regulate soil nutrients"],
+    ans:1, fb:"ป่าถูกเรียกว่า 'ปอดของโลก' เพราะดูดซับ CO\u2082 และปล่อยออกซิเจน เหมือนการทำงานของปอดในร่างกาย" },
+  { type:"Vocabulary", q:"What does 'transpiration' mean in the article?",
+    opts:["Transport of wood from forests","Rain falling on trees","Release of water vapour through plant leaves","Absorption of sunlight by trees"],
+    ans:2, fb:"Transpiration = การคายน้ำของพืช คือกระบวนการที่พืชปล่อยไอน้ำออกทางใบ" },
+  { type:"Inference", q:"What would most likely happen if all forests disappeared?",
+    opts:["Rainfall would increase significantly","Stored carbon would be released into the atmosphere","Global temperatures would drop","Biodiversity would increase in cities"],
+    ans:1, fb:"หากป่าหายไป คาร์บอนที่สะสมในต้นไม้จะถูกปล่อยสู่บรรยากาศ ทำให้โลกร้อนขึ้นอย่างรุนแรง" },
+  { type:"Vocabulary", q:"Which word means 'variety of living things in an area'?",
+    opts:["Deforestation","Transpiration","Biodiversity","Awareness"],
+    ans:2, fb:"Biodiversity = ความหลากหลายทางชีวภาพ หมายถึงความหลากหลายของสิ่งมีชีวิตในระบบนิเวศ" },
+  { type:"Main Idea", q:"What is the main purpose of this article?",
+    opts:["To argue REDD+ is the best solution","To explain how trees grow","To describe why forests matter and the danger of losing them","To compare forests across countries"],
+    ans:2, fb:"บทความนี้ต้องการอธิบายความสำคัญของป่าไม้ และเตือนถึงอันตรายจากการทำลายป่า" },
+];
+
+// ═══════════════════════════ TAB ═══════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id==='speak') initSpeak();
+  if (id==='quiz')  initQuiz();
+}
+
+// ═══════════════════════════ READING ═══════════════════════════
+(function buildArticle() {
+  const container = document.getElementById('reading-text');
+  ARTICLE_PARTS.forEach(p => {
+    if (p.v) {
+      const s = document.createElement('span');
+      s.className = 'vw';
+      s.textContent = p.t;
+      s.dataset.v = p.v;
+      s.addEventListener('click', e => showPopup(e, p.v));
+      container.appendChild(s);
+    } else {
+      container.appendChild(document.createTextNode(p.t));
+    }
+  });
+
+  const chips = document.getElementById('chips');
+  VOCAB.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = v.word;
+    b.addEventListener('click', e => showPopup(e, v.word));
+    chips.appendChild(b);
+  });
+})();
+
+let popTimer;
+function showPopup(e, vword) {
+  e.stopPropagation();
+  const v = VOCAB.find(x => x.word === vword); if (!v) return;
+  const r = e.target.getBoundingClientRect();
+  const pop = document.getElementById('popup');
+  document.getElementById('p-word').textContent = v.word;
+  document.getElementById('p-ph').textContent   = v.ph;
+  document.getElementById('p-def').textContent  = v.def;
+  document.getElementById('p-th').textContent   = '\uD83C\uDDF9\uD83C\uDDED ' + v.th;
+  let left = r.left; let top = r.bottom + window.scrollY + 6;
+  if (left + 270 > window.innerWidth) left = window.innerWidth - 275;
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  pop.classList.add('show');
+  clearTimeout(popTimer);
+  popTimer = setTimeout(() => pop.classList.remove('show'), 4500);
+}
+document.addEventListener('click', () => document.getElementById('popup').classList.remove('show'));
+
+// ═══════════════════════════ SPEAK ═════════════════════════════
+let sentIdx = 0;
+let recognition = null;
+let isListening = false;
+
+function initSpeak() { renderSent(); }
+
+function renderSent() {
+  const s = SENTENCES[sentIdx];
+  document.getElementById('sent-text').textContent    = s.text;
+  document.getElementById('sent-th').textContent      = '\uD83C\uDDF9\uD83C\uDDED ' + s.th;
+  document.getElementById('sent-counter').textContent = `ประโยคที่ ${sentIdx+1} / ${SENTENCES.length}`;
+  document.getElementById('btn-prev').disabled   = sentIdx === 0;
+  document.getElementById('btn-next-s').disabled = sentIdx === SENTENCES.length - 1;
+  resetSpeak();
+}
+
+function changeSent(d) {
+  sentIdx = Math.max(0, Math.min(SENTENCES.length-1, sentIdx + d));
+  renderSent();
+}
+
+function resetSpeak() {
+  if (recognition) { try { recognition.abort(); } catch(_){} }
+  isListening = false;
+  document.getElementById('mic-btn').classList.remove('listening');
+  document.getElementById('mic-btn').textContent = '\uD83C\uDFA4';
+  document.getElementById('mic-label').textContent = 'กดเพื่อเริ่มพูด';
+  document.getElementById('mic-label').classList.remove('active');
+  document.getElementById('result-words').innerHTML = '<span class="w-placeholder">กดปุ่มไมค์แล้วอ่านประโยคด้านบน</span>';
+  document.getElementById('score-bar').style.display = 'none';
+  document.getElementById('score-label').textContent = '';
+  document.getElementById('err-box').style.display   = 'none';
+  document.getElementById('info-box').style.display  = 'none';
+}
+
+async function toggleMic() {
+  if (isListening) { recognition && recognition.stop(); return; }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    showErr('เบราว์เซอร์นี้ไม่รองรับ Speech Recognition — กรุณาใช้ Chrome บน Desktop');
+    return;
+  }
+
+  // ขอ permission ไมค์ก่อนเสมอ
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+  } catch(err) {
+    showErr('ไม่ได้รับอนุญาตให้ใช้ไมค์ — คลิก \uD83D\uDD12 ที่ address bar แล้วเปิด Microphone จากนั้น refresh หน้า');
+    return;
+  }
+
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById('mic-btn').classList.add('listening');
+    document.getElementById('mic-btn').textContent = '\u23F9';
+    document.getElementById('mic-label').textContent = '\uD83D\uDD34 กำลังฟัง... พูดได้เลย';
+    document.getElementById('mic-label').classList.add('active');
+    document.getElementById('err-box').style.display = 'none';
+  };
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById('mic-btn').classList.remove('listening');
+    document.getElementById('mic-btn').textContent = '\uD83C\uDFA4';
+    document.getElementById('mic-label').textContent = 'กดเพื่อเริ่มพูด';
+    document.getElementById('mic-label').classList.remove('active');
+  };
+  recognition.onerror = e => {
+    isListening = false;
+    document.getElementById('mic-btn').classList.remove('listening');
+    document.getElementById('mic-btn').textContent = '\uD83C\uDFA4';
+    document.getElementById('mic-label').textContent = 'กดเพื่อเริ่มพูด';
+    document.getElementById('mic-label').classList.remove('active');
+    if (e.error === 'no-speech') showErr('ไม่ได้ยินเสียง — ลองพูดให้ดังขึ้นแล้วกดใหม่');
+    else if (e.error === 'not-allowed') showErr('ไม่ได้รับอนุญาตไมค์ — refresh แล้วลองใหม่');
+    else showErr('เกิดข้อผิดพลาด: ' + e.error);
+  };
+  recognition.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    evalSpeech(transcript);
+  };
+  recognition.start();
+}
+
+function normalise(s) { return s.toLowerCase().replace(/[^a-z\s]/g,'').trim(); }
+function evalSpeech(transcript) {
+  const target = SENTENCES[sentIdx].text;
+  const tw = normalise(target).split(/\s+/);
+  const sw = normalise(transcript).split(/\s+/);
+  let correct = 0;
+  const html = tw.map(w => {
+    const hit = sw.some(s => s===w || (w.length>3 && (s.startsWith(w.slice(0,-1)) || w.startsWith(s.slice(0,-1)))));
+    if (hit) correct++;
+    return `<span class="${hit?'w-ok':'w-bad'}">${w}</span>`;
+  }).join(' ');
+  const pct = Math.round(correct/tw.length*100);
+  const col = pct>=80?'var(--green)':pct>=50?'var(--gold)':'var(--red)';
+  const msg = pct>=90?'🎉 ยอดเยี่ยม!':pct>=70?'👍 ดีมาก!':pct>=50?'💪 ลองใหม่อีกครั้ง':'🔁 ลองอ่านช้าๆ ทีละคำ';
+  document.getElementById('result-words').innerHTML = html;
+  document.getElementById('score-bar').style.display = 'block';
+  const fill = document.getElementById('score-fill');
+  fill.style.width = pct+'%'; fill.style.background = col;
+  document.getElementById('score-label').style.color = col;
+  document.getElementById('score-label').textContent = `ความแม่นยำ ${pct}% — ${msg}`;
+}
+
+function showErr(msg) {
+  const b = document.getElementById('err-box');
+  b.textContent = '❌ ' + msg;
+  b.style.display = 'block';
+}
+
+// ═══════════════════════════ QUIZ ══════════════════════════════
+let qIdx=0, qScore=0, qAnswered=false;
+
+function initQuiz() {
+  qIdx=0; qScore=0; qAnswered=false;
+  document.getElementById('quiz-area').style.display='block';
+  document.getElementById('result-screen').style.display='none';
+  renderQ();
+}
+
+function renderQ() {
+  const q = QUIZ[qIdx];
+  document.getElementById('q-counter').textContent = `ข้อที่ ${qIdx+1} / ${QUIZ.length}`;
+  document.getElementById('q-score-txt').textContent = `คะแนน: ${qScore}`;
+  document.getElementById('q-fill').style.width = `${qIdx/QUIZ.length*100}%`;
+  document.getElementById('q-type').textContent = '📌 ' + q.type;
+  document.getElementById('q-text').textContent = q.q;
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'q-feedback'; fb.textContent = '';
+  document.getElementById('q-next-btn').style.display = 'none';
+  document.getElementById('q-hint').textContent = 'เลือกคำตอบที่ถูกต้อง';
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.opts.forEach((o,i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = ['A','B','C','D'][i] + '. ' + o;
+    b.onclick = () => pickOpt(i, b);
+    opts.appendChild(b);
+  });
+  qAnswered = false;
+}
+
+function pickOpt(i, btn) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const q = QUIZ[qIdx];
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  const fb = document.getElementById('q-feedback');
+  if (i === q.ans) {
+    btn.classList.add('correct'); qScore++;
+    fb.className = 'q-feedback ok show';
+    fb.textContent = '✅ ' + q.fb;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+    fb.className = 'q-feedback bad show';
+    fb.textContent = '❌ ' + q.fb;
+  }
+  document.getElementById('q-score-txt').textContent = `คะแนน: ${qScore}`;
+  const nb = document.getElementById('q-next-btn');
+  nb.style.display = 'block';
+  nb.textContent = qIdx < QUIZ.length-1 ? 'ข้อต่อไป →' : 'ดูผลลัพธ์ →';
+  document.getElementById('q-hint').textContent = '';
+}
+
+function nextQ() {
+  qIdx++;
+  if (qIdx >= QUIZ.length) { showResult(); return; }
+  renderQ();
+}
+
+function showResult() {
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('result-screen').style.display='block';
+  const pct = Math.round(qScore/QUIZ.length*100);
+  document.getElementById('res-num').textContent   = `${qScore}/${QUIZ.length}`;
+  document.getElementById('res-ok').textContent    = qScore;
+  document.getElementById('res-bad').textContent   = QUIZ.length - qScore;
+  document.getElementById('res-pct').textContent   = pct+'%';
+  document.getElementById('res-title').textContent = pct>=80?'🎉 ยอดเยี่ยม!':pct>=60?'👍 ทำได้ดี!':'💪 ฝึกต่อไปนะ!';
+  document.getElementById('res-sub').textContent   = pct>=80?'คุณเข้าใจบทความได้เป็นอย่างดี':pct>=60?'ลองอ่านบทความอีกครั้งเพื่อเสริมความเข้าใจ':'แนะนำให้อ่านบทความใหม่และทบทวนคำศัพท์';
+  const circ = document.getElementById('res-circle');
+  circ.style.background = pct>=80?'var(--green)':pct>=60?'var(--accent)':'var(--gold)';
+  circ.style.boxShadow  = `0 6px 24px ${pct>=80?'rgba(42,157,92,.4)':pct>=60?'rgba(61,90,241,.4)':'rgba(232,150,42,.4)'}`;
+}
+
+function restartQuiz() { initQuiz(); }
+</script>
+</body>
+</html>
